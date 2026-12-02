@@ -108,6 +108,12 @@ function publicEvent(row: EventRow, occurrence?: EventOccurrenceRow): CommunityE
           organizerType: row.organizer_type === "shared" ? "shared" : "member",
         }
       : {}),
+    ...(row.recurrence_frequency
+      ? {
+          recurrenceFrequency: row.recurrence_frequency,
+          ...(row.recurrence_weekdays?.length ? { recurrenceWeekdays: row.recurrence_weekdays } : {}),
+        }
+      : {}),
   };
 }
 
@@ -170,7 +176,7 @@ async function fetchApprovedEvents() {
 
 const getCachedApprovedEvents = unstable_cache(
   fetchApprovedEvents,
-  ["supabase-events-v3"],
+  ["supabase-events-v4"],
   { revalidate: 300, tags: ["supabase-events"] },
 );
 

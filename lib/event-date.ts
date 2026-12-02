@@ -82,3 +82,87 @@ export function isEventPast(event: CommunityEvent, now: Date) {
   const comparisonDate = new Date(event.endsAt ?? event.startsAt);
   return comparisonDate.getTime() < now.getTime();
 }
+
+export function easternCalendarDate(value: Date | string) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: EASTERN_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(value));
+}
+
+function utcDateFromCalendarDay(date: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+function calendarDayFromUtc(date: Date) {
+  return date.toISOString().slice(0, 10);
+}
+
+export function addCalendarDays(date: string, days: number) {
+  const value = utcDateFromCalendarDay(date);
+  value.setUTCDate(value.getUTCDate() + days);
+  return calendarDayFromUtc(value);
+}
+
+export function addCalendarMonths(date: string, months: number) {
+  const value = utcDateFromCalendarDay(date);
+  const day = value.getUTCDate();
+  value.setUTCDate(1);
+  value.setUTCMonth(value.getUTCMonth() + months);
+  const lastDay = new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth() + 1, 0)).getUTCDate();
+  value.setUTCDate(Math.min(day, lastDay));
+  return calendarDayFromUtc(value);
+}
+
+export function calendarWindowEnd(now: Date, extraMonths = 0) {
+  return addCalendarMonths(addCalendarDays(easternCalendarDate(now), 14), extraMonths);
+}
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+function weekdayList(weekdays?: number[]) {
+  const names = [...new Set(weekdays ?? [])]
+    .filter((value) => Number.isInteger(value) && value >= 0 && value <= 6)
+    .sort((first, second) => first - second)
+    .map((value) => WEEKDAYS[value]);
+  if (names.length === 0) return "";
+  if (names.length === 1) return names[0];
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+}
+
+export function formatRecurrenceLine(
+  event: Pick<CommunityEvent, "recurrenceFrequency" | "recurrenceWeekdays">,
+) {
+  const frequency = event.recurrenceFrequency;
+  if (!frequency) return null;
+  if (frequency === "monthly") return "Repeats monthly";
+  const days = weekdayList(event.recurrenceWeekdays);
+  if (!days) return frequency === "biweekly" ? "Repeats every other week" : "Repeats weekly";
+  return frequency === "biweekly" ? `Repeats every other ${days}` : `Repeats every ${days}`;
+}
+
+export function listVisibleUpcomingEvents(
+  events: CommunityEvent[],
+  now: Date,
+  extraMonths = 0,
+) {
+  const upcoming = events
+    .filter((event) => !isEventPast(event, now))
+    .sort(
+      (first, second) =>
+        new Date(first.startsAt).getTime() - new Date(second.startsAt).getTime(),
+    );
+  const windowEnd = calendarWindowEnd(now, extraMonths);
+  let visible = upcoming.filter((event) => easternCalendarDate(event.startsAt) <= windowEnd);
+  if (visible.length === 0) visible = upcoming.slice(0, 3);
+  const visibleIds = new Set(visible.map((event) => event.id));
+  return {
+    visible,
+    hasMore: upcoming.some((event) => !visibleIds.has(event.id)),
+    windowEnd,
+  };
+}
