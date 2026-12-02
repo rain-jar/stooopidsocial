@@ -22,6 +22,8 @@ export type CommunityEvent = {
   status?: EventStatus;
   organizerType?: OrganizerType;
   organizerName?: string;
+  recurrenceFrequency?: "weekly" | "biweekly" | "monthly";
+  recurrenceWeekdays?: number[];
 };
 
 export function eventOrganizerLine(

@@ -6,6 +6,7 @@ import { eventOrganizerLine, type CommunityEvent } from "@/data/events";
 import {
   formatEventDate,
   formatEventTime,
+  formatRecurrenceLine,
   formatVisitorDateTime,
   isEventPast,
 } from "@/lib/event-date";
@@ -52,6 +53,7 @@ export default function EventDetails({ event }: EventDetailsProps) {
   const rsvpUrl = safeExternalUrl(event.rsvpUrl);
   const calendarUrl = useMemo(() => googleCalendarUrl(event), [event]);
   const organizerLine = eventOrganizerLine(event);
+  const recurrenceLine = formatRecurrenceLine(event);
 
   useEffect(() => {
     const dialog = imageDialogRef.current;
@@ -200,6 +202,12 @@ export default function EventDetails({ event }: EventDetailsProps) {
                 ) : null}
               </dd>
             </div>
+            {recurrenceLine ? (
+              <div className="grid gap-1 sm:grid-cols-[7rem_1fr] sm:gap-4">
+                <dt className="text-white/55">Repeats</dt>
+                <dd className="font-medium text-white">{recurrenceLine.replace(/^Repeats\s+/, "")}</dd>
+              </div>
+            ) : null}
             <div className="grid gap-1 sm:grid-cols-[7rem_1fr] sm:gap-4">
               <dt className="text-white/55">Place</dt>
               <dd className="font-medium text-white">{event.venue}</dd>

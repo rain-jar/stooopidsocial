@@ -3,13 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { CommunityEvent } from "@/data/events";
-import { isEventPast } from "@/lib/event-date";
+import { listVisibleUpcomingEvents } from "@/lib/event-date";
 import EventCard from "./EventCard";
 import EventModal from "./EventModal";
 
 type EventGridProps = {
   events: CommunityEvent[];
   renderedAt: string;
+  freezeTime?: boolean;
 };
 
 export function EventGridSkeleton({ count = 3 }: { count?: number }) {
@@ -29,7 +30,7 @@ export function EventGridSkeleton({ count = 3 }: { count?: number }) {
   );
 }
 
-export default function EventGrid({ events, renderedAt }: EventGridProps) {
+export default function EventGrid({ events, renderedAt, freezeTime = false }: EventGridProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -37,8 +38,10 @@ export default function EventGrid({ events, renderedAt }: EventGridProps) {
   const returnFocusRef = useRef<HTMLButtonElement | null>(null);
   const openedFromCardRef = useRef(false);
   const requestedSlug = searchParams.get("event");
+  const [extraMonths, setExtraMonths] = useState(0);
 
   useEffect(() => {
+    if (freezeTime) return;
     const refreshTime = () => setCurrentTime(new Date().toISOString());
     const initialRefresh = window.setTimeout(refreshTime, 0);
     const interval = window.setInterval(refreshTime, 60_000);
@@ -47,17 +50,12 @@ export default function EventGrid({ events, renderedAt }: EventGridProps) {
       window.clearTimeout(initialRefresh);
       window.clearInterval(interval);
     };
-  }, []);
+  }, [freezeTime]);
 
-  const upcomingEvents = useMemo(() => {
-    const now = new Date(currentTime);
-    return events
-      .filter((event) => !isEventPast(event, now))
-      .sort(
-        (first, second) =>
-          new Date(first.startsAt).getTime() - new Date(second.startsAt).getTime(),
-      );
-  }, [currentTime, events]);
+  const upcomingEvents = useMemo(
+    () => listVisibleUpcomingEvents(events, new Date(currentTime), extraMonths),
+    [currentTime, events, extraMonths],
+  );
 
   const selectedEvent = requestedSlug
     ? events.find((event) => event.slug === requestedSlug) ?? null
@@ -88,9 +86,9 @@ export default function EventGrid({ events, renderedAt }: EventGridProps) {
 
   return (
     <>
-      {upcomingEvents.length ? (
+      {upcomingEvents.visible.length ? (
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {upcomingEvents.map((event, index) => (
+          {upcomingEvents.visible.map((event, index) => (
             <EventCard
               key={event.id}
               event={event}
@@ -107,6 +105,18 @@ export default function EventGrid({ events, renderedAt }: EventGridProps) {
           </p>
         </div>
       )}
+
+      {upcomingEvents.hasMore ? (
+        <div className="mt-8 flex justify-center">
+          <button
+            type="button"
+            className="board-add min-h-11 rounded-sm px-5 text-[.9375rem] font-bold"
+            onClick={() => setExtraMonths((count) => count + 1)}
+          >
+            More events
+          </button>
+        </div>
+      ) : null}
 
       <EventModal
         event={selectedEvent}
