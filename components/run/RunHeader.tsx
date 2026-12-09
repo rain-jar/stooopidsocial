@@ -11,8 +11,8 @@ const navItemClassName = "inline-flex min-h-11 items-center rounded-md px-1";
 
 const NAV_ITEMS: HeaderNavItem[] = [
   ...runContent.header.links,
-  // No page yet: render as a non-navigating placeholder so it cannot 404.
-  { label: "Ice Skate", href: null },
+  // Served from the skating site through the /skate/ proxy.
+  { label: "Ice Skate", href: "/skate/" },
 ];
 
 export default function RunHeader() {
