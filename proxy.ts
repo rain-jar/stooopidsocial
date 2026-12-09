@@ -14,8 +14,28 @@ function redirectToPath(request: NextRequest, pathname: string) {
   return NextResponse.redirect(target, 308);
 }
 
+// Old hosts that permanently move to the canonical domain. Only these exact
+// hosts are redirected: preview deployments (*.vercel.app) and localhost are not.
+const REDIRECT_HOSTS = new Set(["stooopidsocial.vercel.app", "www.stooopids.com"]);
+const CANONICAL_HOST = "stooopids.com";
+
+function requestHost(request: NextRequest) {
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
+  return host.split(",")[0].trim().toLowerCase().replace(/:\d+$/, "");
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Runs first so vercel.app/skate/ lands on stooopids.com/skate/ in one hop.
+  // /api/* is left alone so API requests (including POSTs) are not redirected.
+  if (REDIRECT_HOSTS.has(requestHost(request)) && !pathname.startsWith("/api/")) {
+    const target = new URL(request.url);
+    target.protocol = "https:";
+    target.hostname = CANONICAL_HOST;
+    target.port = "";
+    return NextResponse.redirect(target, 308);
+  }
 
   if (pathname === "/skate") {
     return redirectToPath(request, "/skate/");

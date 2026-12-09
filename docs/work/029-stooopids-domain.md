@@ -60,3 +60,9 @@ These are Vercel's generally documented records and match Vercel's rank-2 recomm
 ## Skate repo edit needed (not made)
 
 In `stooopids/stooopidgliders` `index.html`, change both `https://stooopidsocial.vercel.app/` links (lines 35 and 123) to `https://stooopids.com/`, and the small text `stooopidsocial.vercel.app` to `stooopids.com`. Because `/skate/` is proxied, that page is served from stooopids.com too, and GitHub Pages caches for about 10 minutes.
+
+## Host redirects (built 9 December 2026, approved by Raj at 8:31 AM ET)
+
+Raj wants every link to the skating page to land on stooopids.com/skate/. `proxy.ts` now sends a 308 from the exact hosts `stooopidsocial.vercel.app` and `www.stooopids.com` to `https://stooopids.com` with the same path and query. It runs before the `/skate` trailing-slash logic, so `vercel.app/skate/` goes to `stooopids.com/skate/` in one hop; `vercel.app/skate` goes to `stooopids.com/skate`, which then goes to `/skate/`. Preview deployments and localhost are not redirected, and `stooopids.com` never redirects to itself, so there is no loop. `/api/*` is excluded so API requests, including POSTs, are served on whichever host they were sent to.
+
+The site's own "Ice Skate" header links are relative (`/skate/`), so they follow whichever host the visitor is on; after this redirect that is always stooopids.com.
