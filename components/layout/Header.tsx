@@ -11,8 +11,8 @@ const navItemClassName =
 
 const NAV_ITEMS: NavItem[] = [
   { label: "Run", href: "/run" },
-  // No page yet: render as a non-navigating placeholder so it cannot 404.
-  { label: "Ice Skate", href: null },
+  // Served from the skating site through the /skate/ proxy.
+  { label: "Ice Skate", href: "/skate/" },
   // Hidden for now. Restore by removing `hidden: true`. The /links page is unchanged.
   { label: "Linktree", href: "/links", hidden: true },
 ];
