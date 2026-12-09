@@ -13,7 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://stooopidsocial.vercel.app"),
+  // stooopids.com is the canonical home of the site. stooopidsocial.vercel.app
+  // keeps serving the same deployment.
+  metadataBase: new URL("https://stooopids.com"),
   title: "Les Stooopids",
   description: "Home of the Stooopid Community ",
   applicationName: "Les Stooopids",
