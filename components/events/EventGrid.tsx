@@ -38,7 +38,7 @@ export default function EventGrid({ events, renderedAt, freezeTime = false }: Ev
   const returnFocusRef = useRef<HTMLButtonElement | null>(null);
   const openedFromCardRef = useRef(false);
   const requestedSlug = searchParams.get("event");
-  const [extraMonths, setExtraMonths] = useState(0);
+  const [extraFortnights, setExtraFortnights] = useState(0);
 
   useEffect(() => {
     if (freezeTime) return;
@@ -53,8 +53,8 @@ export default function EventGrid({ events, renderedAt, freezeTime = false }: Ev
   }, [freezeTime]);
 
   const upcomingEvents = useMemo(
-    () => listVisibleUpcomingEvents(events, new Date(currentTime), extraMonths),
-    [currentTime, events, extraMonths],
+    () => listVisibleUpcomingEvents(events, new Date(currentTime), extraFortnights),
+    [currentTime, events, extraFortnights],
   );
 
   const selectedEvent = requestedSlug
@@ -111,7 +111,7 @@ export default function EventGrid({ events, renderedAt, freezeTime = false }: Ev
           <button
             type="button"
             className="board-add min-h-11 rounded-sm px-5 text-[.9375rem] font-bold"
-            onClick={() => setExtraMonths((count) => count + 1)}
+            onClick={() => setExtraFortnights((count) => count + 1)}
           >
             More events
           </button>
