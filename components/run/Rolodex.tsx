@@ -6,7 +6,7 @@ import { runContent, type RunPhoto } from "@/data/run";
 
 type LoadState = "loading" | "ready" | "error";
 
-type DeckCard = { kind: "photo"; photo: RunPhoto } | { kind: "follow" };
+type DeckCard = { kind: "photo"; photo: RunPhoto };
 
 type Drag = {
   id: number;
@@ -89,7 +89,6 @@ export default function Rolodex() {
   const [leaving, setLeaving] = useState(false);
   const [enterFrom, setEnterFrom] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const [phone, setPhone] = useState(false);
   const [nudge, setNudge] = useState(false);
   const [status, setStatus] = useState<Record<string, LoadState>>(() =>
     Object.fromEntries(photos.map((photo) => [photo.src, "loading"])),
@@ -103,14 +102,6 @@ export default function Rolodex() {
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const apply = () => setReduced(media.matches);
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
-  }, []);
-
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 767px)");
-    const apply = () => setPhone(media.matches);
     apply();
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
@@ -157,7 +148,6 @@ export default function Rolodex() {
   const readyCount = photos.filter((photo) => status[photo.src] !== "error").length;
   const showFallback = photos.length === 0 || (!loading && readyCount === 0);
   const deck: DeckCard[] = photos.map((photo) => ({ kind: "photo", photo }));
-  if (phone) deck.push({ kind: "follow" });
   const count = deck.length;
 
   const goNext = () => {
@@ -301,9 +291,7 @@ export default function Rolodex() {
   const transition = dragging || enterFrom || reduced ? "none" : "transform 480ms cubic-bezier(.2,.65,.2,1)";
   const current = deck[index] ?? deck[0];
   const caption = current?.kind === "photo" ? current.photo.caption : undefined;
-  const liveLabel = current?.kind === "follow"
-    ? runContent.photos.follow.label
-    : `Photo ${index + 1} of ${count}${caption ? `. ${caption}` : ""}`;
+  const liveLabel = `Photo ${index + 1} of ${count}${caption ? `. ${caption}` : ""}`;
 
   return (
     <div className="run-rolodex">
@@ -331,16 +319,16 @@ export default function Rolodex() {
             const front = offset === 0;
             return (
               <PhotoCard
-                key={`${card.kind === "photo" ? card.photo.src : "follow"}-${offset}`}
+                key={`${card.photo.src}-${offset}`}
                 card={card}
                 offset={offset}
                 front={front}
                 nudge={front && nudge}
-                failed={card.kind === "photo" && status[card.photo.src] === "error"}
+                failed={status[card.photo.src] === "error"}
                 rotate={front ? rotate : 0}
                 transition={front ? transition : undefined}
                 onTransitionEnd={front ? onTransitionEnd : undefined}
-                positionLabel={card.kind === "follow" ? runContent.photos.follow.label : `${cardIndex + 1} of ${count}`}
+                positionLabel={`${cardIndex + 1} of ${count}`}
               />
             );
           })}
@@ -348,7 +336,7 @@ export default function Rolodex() {
       </div>
       <div className="run-rolodex-dots" aria-hidden="true">
         {deck.map((card, dot) => (
-          <span key={card.kind === "photo" ? card.photo.src : "follow"} className={dot === index ? "is-current" : ""} />
+          <span key={card.photo.src} className={dot === index ? "is-current" : ""} />
         ))}
       </div>
       <p className="mt-3 text-center text-sm font-bold max-md:sr-only" aria-hidden="true">
@@ -406,20 +394,7 @@ function PhotoCard({
       aria-hidden={front ? undefined : true}
       onTransitionEnd={onTransitionEnd}
     >
-      {card.kind === "follow" ? (
-        <div className="flex h-full flex-col items-start justify-center gap-4 bg-white px-5 py-8">
-          <p className="text-xl font-bold">{runContent.photos.follow.label}</p>
-          <a
-            href={runContent.photos.follow.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="run-press"
-          >
-            {runContent.photos.follow.label}
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        </div>
-      ) : failed ? (
+      {failed ? (
         <div className="flex h-full flex-col items-start justify-center gap-3 px-4 py-6">
           <p className="font-bold">{runContent.photos.emptyTitle}</p>
           <a

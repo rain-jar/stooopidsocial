@@ -1,3 +1,4 @@
+import LinkIcon from "@/components/links/LinkIcon";
 import { runContent } from "@/data/run";
 
 export default function RunFooter() {
@@ -10,9 +11,10 @@ export default function RunFooter() {
           href={runContent.photos.follow.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-fit font-bold underline decoration-[3px] underline-offset-4"
+          aria-label="Stooopid Run Crew on Instagram"
+          className="grid size-11 place-items-center rounded-full outline-none transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#EF9F27]"
         >
-          {runContent.photos.follow.label}
+          <LinkIcon name="instagram" className="h-7 w-7" />
           <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </div>

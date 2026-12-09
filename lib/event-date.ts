@@ -117,8 +117,23 @@ export function addCalendarMonths(date: string, months: number) {
   return calendarDayFromUtc(value);
 }
 
-export function calendarWindowEnd(now: Date, extraMonths = 0) {
-  return addCalendarMonths(addCalendarDays(easternCalendarDate(now), 14), extraMonths);
+/** Days from a Toronto calendar date to the Sunday that ends its week (0 when the date is a Sunday). */
+function daysUntilSunday(date: string) {
+  return (7 - utcDateFromCalendarDay(date).getUTCDay()) % 7;
+}
+
+/** The Sunday that ends the current Toronto week. On a Sunday this is today. */
+export function endOfEasternWeek(now: Date) {
+  const today = easternCalendarDate(now);
+  return addCalendarDays(today, daysUntilSunday(today));
+}
+
+/**
+ * End of the visible calendar window. The default window runs from today through
+ * the Sunday that ends this week. Each "More events" click adds two weeks (14 days).
+ */
+export function calendarWindowEnd(now: Date, extraFortnights = 0) {
+  return addCalendarDays(endOfEasternWeek(now), 14 * extraFortnights);
 }
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -148,7 +163,7 @@ export function formatRecurrenceLine(
 export function listVisibleUpcomingEvents(
   events: CommunityEvent[],
   now: Date,
-  extraMonths = 0,
+  extraFortnights = 0,
 ) {
   const upcoming = events
     .filter((event) => !isEventPast(event, now))
@@ -156,7 +171,7 @@ export function listVisibleUpcomingEvents(
       (first, second) =>
         new Date(first.startsAt).getTime() - new Date(second.startsAt).getTime(),
     );
-  const windowEnd = calendarWindowEnd(now, extraMonths);
+  const windowEnd = calendarWindowEnd(now, extraFortnights);
   let visible = upcoming.filter((event) => easternCalendarDate(event.startsAt) <= windowEnd);
   if (visible.length === 0) visible = upcoming.slice(0, 3);
   const visibleIds = new Set(visible.map((event) => event.id));

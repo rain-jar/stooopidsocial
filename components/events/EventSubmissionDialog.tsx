@@ -310,7 +310,7 @@ export default function EventSubmissionDialog({ enabled, turnstileSiteKey }: Pro
               </p>
               <h2 className="mt-2 text-3xl font-bold tracking-tight">Add your event</h2>
               <p className="mt-2 text-sm leading-6 text-white/65">
-                Submit the details below. Every event is reviewed before it appears publicly.
+                {"Fill in the details below and it'll be on the community board very soon."}
               </p>
             </div>
 
