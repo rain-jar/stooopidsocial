@@ -1,9 +1,9 @@
-import Image from "next/image";
 import DescriptionEditor from "@/components/events/DescriptionEditor";
 import EventDateField from "@/components/events/EventDateField";
 import EventTimeField from "@/components/events/EventTimeField";
 import RecurrenceFields from "@/components/events/RecurrenceFields";
 import AdminEventPhotoForm from "@/components/events/AdminEventPhotoForm";
+import AdminEventImage from "@/components/events/AdminEventImage";
 import type { EventRow } from "@/lib/events/repository";
 import { groupManagedEvents, type EventSchedule } from "@/lib/events/admin-schedule";
 import { suggestedEventSlug } from "@/lib/events/validation";
@@ -42,7 +42,9 @@ function managedEventImageSrc(event: EventRow) {
   // route server-side without the admin cookie and get a 403, so this must
   // stay unoptimized.
   if (event.image_path?.startsWith("/")) return event.image_path;
-  return `/api/admin/event-images/${event.id}`;
+  // Under /links/manage/ so the browser sends the admin session cookie
+  // (cookie path "/links/manage"). /api/admin/event-images gets no cookie -> 403.
+  return `/links/manage/events/image/${event.id}`;
 }
 
 function barDate(value: string) {
@@ -174,16 +176,10 @@ function EventBar({
       </summary>
 
       {event.image_path ? (
-        <div className="relative mx-4 mb-3 aspect-[16/9] overflow-hidden rounded-xl bg-black/30 sm:aspect-[21/9]">
-          <Image
-            src={managedEventImageSrc(event)}
-            alt={event.image_alt || "Submitted event image"}
-            fill
-            unoptimized
-            className="object-cover"
-            sizes="(max-width: 767px) 100vw, 1024px"
-          />
-        </div>
+        <AdminEventImage
+          src={managedEventImageSrc(event)}
+          alt={event.image_alt || "Submitted event image"}
+        />
       ) : null}
 
       <AdminEventPhotoForm
