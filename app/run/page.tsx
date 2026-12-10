@@ -112,7 +112,7 @@ export default async function RunPage() {
           </div>
         </section>
 
-        <section className="run-section py-8" data-run-section="4" id={photos.id} aria-labelledby="run-photos-title">
+        <section className="run-section py-8" data-run-section="4" id={photos.id} aria-labelledby={SHOW_ROLODEX ? "run-photos-title" : "run-follow-title"}>
           <div className="run-copy">
             {/* Rolodex hidden Dec 2026. Set SHOW_ROLODEX to true (here and in components/run/Rolodex.tsx) to restore this title and intro. */}
             {SHOW_ROLODEX && (
@@ -123,7 +123,13 @@ export default async function RunPage() {
                 <p className="mt-3">{photos.intro}</p>
               </>
             )}
-            <div>
+            {/* Follow heading shown only while the Rolodex is hidden (Dec 2026). */}
+            {!SHOW_ROLODEX && (
+              <h2 id="run-follow-title" className="text-3xl font-bold tracking-tight">
+                Follow Stooopid Run Crew
+              </h2>
+            )}
+            <div className={SHOW_ROLODEX ? undefined : "mt-6"}>
               <Rolodex />
             </div>
           </div>
