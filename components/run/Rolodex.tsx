@@ -64,8 +64,9 @@ function FollowLink({ className = "" }: { className?: string }) {
       target="_blank"
       rel="noopener noreferrer"
       className={`run-press ${className}`.trim()}
+      aria-label="Follow @stooopidcrew on Instagram"
     >
-      {runContent.photos.follow.label}
+      @stooopidcrew
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
   );

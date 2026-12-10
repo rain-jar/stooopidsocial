@@ -13,3 +13,7 @@ Since the Rolodex was hidden (doc 030), the last section of `/run` held only the
 - The section's `aria-labelledby` points at the new heading (`run-follow-title`) while the Rolodex is hidden, and at the Rolodex heading (`run-photos-title`) when it is shown.
 
 If `SHOW_ROLODEX` is set back to `true` in both files, the new heading is not rendered, so the restored Rolodex keeps its own "Photobooth" title without a second heading. The hidden Rolodex code and flag are unchanged.
+
+## Button text (follow-up, 10 December 2026)
+
+Raj asked for the button under the new heading to say just "@stooopidcrew" instead of "Follow @stooopidcrew". In `components/run/Rolodex.tsx`, the `FollowLink` button now shows "@stooopidcrew" and has `aria-label="Follow @stooopidcrew on Instagram"`, so screen readers still hear "Follow". The link and styling are unchanged. The shared label in `data/run.ts` is unchanged, so the hidden Rolodex's failed-photo card keeps its old text.
