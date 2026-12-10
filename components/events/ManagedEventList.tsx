@@ -3,6 +3,7 @@ import DescriptionEditor from "@/components/events/DescriptionEditor";
 import EventDateField from "@/components/events/EventDateField";
 import EventTimeField from "@/components/events/EventTimeField";
 import RecurrenceFields from "@/components/events/RecurrenceFields";
+import AdminEventPhotoForm from "@/components/events/AdminEventPhotoForm";
 import type { EventRow } from "@/lib/events/repository";
 import { groupManagedEvents, type EventSchedule } from "@/lib/events/admin-schedule";
 import { suggestedEventSlug } from "@/lib/events/validation";
@@ -184,6 +185,14 @@ function EventBar({
           />
         </div>
       ) : null}
+
+      <AdminEventPhotoForm
+        eventId={event.id}
+        csrf={csrf}
+        hasImage={Boolean(event.image_path)}
+        imageAlt={event.image_alt || ""}
+        eventName={event.name}
+      />
 
       <form action="/links/manage/events/actions" method="post" className="grid gap-5 p-5 pt-2">
         <input type="hidden" name="csrf" value={csrf} />
