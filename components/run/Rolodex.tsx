@@ -285,7 +285,10 @@ export default function Rolodex() {
     }
   };
 
-  if (showFallback) return <FallbackCard />;
+  // Rolodex hidden Dec 2026. Set SHOW_ROLODEX to true (here and in app/run/page.tsx)
+  // to bring the photo carousel and its fallback card back.
+  const SHOW_ROLODEX: boolean = false;
+  if (SHOW_ROLODEX && showFallback) return <FallbackCard />;
 
   const rotate = leaving || enterFrom ? -86 : dragDeg;
   const transition = dragging || enterFrom || reduced ? "none" : "transform 480ms cubic-bezier(.2,.65,.2,1)";
@@ -295,6 +298,9 @@ export default function Rolodex() {
 
   return (
     <div className="run-rolodex">
+      {/* Rolodex hidden Dec 2026 (SHOW_ROLODEX = false). */}
+      {SHOW_ROLODEX && (
+      <>
       {loading ? <RunningIndicator /> : null}
       <div
         ref={stageRef}
@@ -350,7 +356,9 @@ export default function Rolodex() {
           {runContent.photos.nextLabel}
         </button>
       </div>
-      <div className="mt-4">
+      </>
+      )}
+      <div>
         <FollowLink />
       </div>
     </div>

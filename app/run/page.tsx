@@ -9,6 +9,9 @@ import RunLink from "@/components/run/RunLink";
 import RunWeekDetails from "@/components/run/RunWeekDetails";
 import { runContent } from "@/data/run";
 
+// Rolodex hidden Dec 2026, restore by setting this to true (and in components/run/Rolodex.tsx).
+const SHOW_ROLODEX: boolean = false;
+
 export const metadata: Metadata = {
   title: runContent.meta.title,
   description: runContent.meta.description,
@@ -111,11 +114,16 @@ export default async function RunPage() {
 
         <section className="run-section py-8" data-run-section="4" id={photos.id} aria-labelledby="run-photos-title">
           <div className="run-copy">
-            <h2 id="run-photos-title" className="text-3xl font-bold tracking-tight">
-              {photos.title}
-            </h2>
-            <p className="mt-3">{photos.intro}</p>
-            <div className="mt-5">
+            {/* Rolodex hidden Dec 2026. Set SHOW_ROLODEX to true (here and in components/run/Rolodex.tsx) to restore this title and intro. */}
+            {SHOW_ROLODEX && (
+              <>
+                <h2 id="run-photos-title" className="text-3xl font-bold tracking-tight">
+                  {photos.title}
+                </h2>
+                <p className="mt-3">{photos.intro}</p>
+              </>
+            )}
+            <div>
               <Rolodex />
             </div>
           </div>
