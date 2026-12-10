@@ -17,3 +17,7 @@ If `SHOW_ROLODEX` is set back to `true` in both files, the new heading is not re
 ## Button text (follow-up, 10 December 2026)
 
 Raj asked for the button under the new heading to say just "@stooopidcrew" instead of "Follow @stooopidcrew". In `components/run/Rolodex.tsx`, the `FollowLink` button now shows "@stooopidcrew" and has `aria-label="Follow @stooopidcrew on Instagram"`, so screen readers still hear "Follow". The link and styling are unchanged. The shared label in `data/run.ts` is unchanged, so the hidden Rolodex's failed-photo card keeps its old text.
+
+## Heading text (follow-up, 10 December 2026)
+
+Raj asked for the heading to say "Follow Us" instead of "Follow Stooopid Run Crew". Only the heading text in `app/run/page.tsx` changed. The button ("@stooopidcrew"), link, styling, and spacing are unchanged.

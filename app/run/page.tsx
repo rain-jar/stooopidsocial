@@ -126,7 +126,7 @@ export default async function RunPage() {
             {/* Follow heading shown only while the Rolodex is hidden (Dec 2026). */}
             {!SHOW_ROLODEX && (
               <h2 id="run-follow-title" className="text-3xl font-bold tracking-tight">
-                Follow Stooopid Run Crew
+                Follow Us
               </h2>
             )}
             <div className={SHOW_ROLODEX ? undefined : "mt-6"}>
